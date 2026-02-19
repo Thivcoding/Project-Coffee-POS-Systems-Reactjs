@@ -121,9 +121,43 @@ const Users = () => {
   );
 
   return (
-    <div>
+    <div className="container mt-2">
+    {/* Fullscreen Loading Overlay */}
+          {loading && (
+            <div
+              style={{
+                position: "fixed",
+                top: 0,
+                left: 0,
+                width: "100vw",
+                height: "100vh",
+                backgroundColor: "rgba(0, 0, 0, 0.34)",
+                backdropFilter: "blur(4px)",
+                zIndex: 9999,
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+            >
+              <div
+                className="d-flex align-items-center p-4 rounded shadow"
+                style={{ backgroundColor: "white", minWidth: 220 }}
+              >
+                <Spinner
+                  animation="border"
+                  role="status"
+                  style={{ width: 60, height: 60, color: "#0d6efd" }}
+                />
+                <div className="ms-3">
+                    <h6 className="fw-bold mb-2 text-dark">Loading...</h6>
+                    <p className="text-secondary mb-0" style={{fontSize:"14px"}} >Please wait a moment...</p>
+                </div>
+              </div>
+            </div>
+          )}
+          
       {/* HEADER */}
-      <Row className="mb-4 align-items-center">
+      <Row className="mb-3 align-items-center">
         <Col>
           <h3 className="fw-bold">User Management</h3>
         </Col>
@@ -149,11 +183,7 @@ const Users = () => {
       {/* TABLE */}
       <Card className="shadow-sm border-0">
         <Card.Body>
-          {loading ? (
-            <div className="text-center my-3">
-              <Spinner animation="border" />
-            </div>
-          ) : (
+          {!loading && (
             <Table striped hover responsive>
               <thead className="table-light">
                 <tr>
@@ -190,7 +220,7 @@ const Users = () => {
                       <td>{user.address || "-"}</td>
                       <td className="text-center">
                         <Button
-                          variant="outline-warning"
+                          variant="warning"
                           size="sm"
                           className="me-2"
                           onClick={() => handleShowEdit(user)}
@@ -198,7 +228,7 @@ const Users = () => {
                           Edit
                         </Button>
                         <Button
-                          variant="outline-danger"
+                          variant="danger"
                           size="sm"
                           onClick={() => handleDelete(user.user_id)}
                         >

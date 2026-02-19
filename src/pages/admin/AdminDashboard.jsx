@@ -1,5 +1,5 @@
-import React from "react";
-import { Row, Col, Card, Table } from "react-bootstrap";
+import React, { useEffect, useState } from "react";
+import { Row, Col, Card, Table, Spinner } from "react-bootstrap";
 import {
   LineChart,
   Line,
@@ -9,22 +9,101 @@ import {
   Tooltip,
   ResponsiveContainer
 } from "recharts";
+import { getSales } from "../../api/saleApi";
+import { getProducts } from "../../api/productApi";
+import { getUsers } from "../../api/userApi";
+import dayjs from "dayjs";
 
 const AdminDashboard = () => {
+  const [sales, setSales] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // Sample sales data
-  const salesData = [
-    { name: "Mon", sales: 1200 },
-    { name: "Tue", sales: 2100 },
-    { name: "Wed", sales: 1800 },
-    { name: "Thu", sales: 2400 },
-    { name: "Fri", sales: 3000 },
-    { name: "Sat", sales: 2800 },
-    { name: "Sun", sales: 3500 },
-  ];
+  const fetchData = async () => {
+    setIsLoading(true);
+    try {
+      const salesRes = await getSales();
+      const productsRes = await getProducts();
+      const usersRes = await getUsers();
+
+      setSales(salesRes.data);
+      setProducts(productsRes.data);
+      setUsers(usersRes.data);
+    } catch (error) {
+      console.error(error.response?.data || error.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  // Calculate totals
+  const totalSalesAmount = sales.reduce(
+    (sum, s) => sum + parseFloat(s.total_amount),
+    0
+  );
+
+  const totalOrders = sales.length;
+  const totalProducts = products.length;
+  const totalUsers = users.length;
+
+  // Prepare sales chart data (weekly)
+  const salesData = [];
+  const weekDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+  for (let i = 0; i < 7; i++) {
+    const date = dayjs().subtract(6 - i, "day").format("YYYY-MM-DD");
+    const daySales = sales
+      .filter((s) => dayjs(s.sale_date).format("YYYY-MM-DD") === date)
+      .reduce((sum, s) => sum + parseFloat(s.total_amount), 0);
+    salesData.push({ name: weekDays[dayjs(date).day()], sales: daySales });
+  }
+
+  // Recent orders: latest 5
+  const recentOrders = [...sales]
+    .sort((a, b) => new Date(b.sale_date) - new Date(a.sale_date))
+    .slice(0, 5);
 
   return (
-    <div>
+    <div className="container mt-2 position-relative">
+      {/* Fullscreen Loading Overlay */}
+      {isLoading && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "100vw",
+            height: "100vh",
+            backgroundColor: "rgba(0, 0, 0, 0.34)",
+            backdropFilter: "blur(4px)",
+            zIndex: 9999,
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <div
+            className="d-flex align-items-center p-4 rounded shadow"
+            style={{ backgroundColor: "white", minWidth: 220 }}
+          >
+            <Spinner
+              animation="border"
+              role="status"
+              style={{ width: 60, height: 60, color: "#0d6efd" }}
+            />
+            <div className="ms-3">
+                <h6 className="fw-bold mb-2 text-dark">Loading...</h6>
+                <p className="text-secondary mb-0" style={{fontSize:"14px"}} >Please wait a moment...</p>
+            </div>
+          </div>
+        </div>
+      )}
+
       <h3 className="mb-4 fw-bold">Admin Dashboard</h3>
 
       {/* Stats Cards */}
@@ -33,7 +112,7 @@ const AdminDashboard = () => {
           <Card className="shadow-sm border-0">
             <Card.Body>
               <h6 className="text-muted">Total Sales</h6>
-              <h4 className="fw-bold text-primary">$12,450</h4>
+              <h4 className="fw-bold text-primary">${totalSalesAmount.toFixed(2)}</h4>
             </Card.Body>
           </Card>
         </Col>
@@ -42,7 +121,7 @@ const AdminDashboard = () => {
           <Card className="shadow-sm border-0">
             <Card.Body>
               <h6 className="text-muted">Total Orders</h6>
-              <h4 className="fw-bold text-success">320</h4>
+              <h4 className="fw-bold text-success">{totalOrders}</h4>
             </Card.Body>
           </Card>
         </Col>
@@ -51,7 +130,7 @@ const AdminDashboard = () => {
           <Card className="shadow-sm border-0">
             <Card.Body>
               <h6 className="text-muted">Products</h6>
-              <h4 className="fw-bold text-warning">85</h4>
+              <h4 className="fw-bold text-warning">{totalProducts}</h4>
             </Card.Body>
           </Card>
         </Col>
@@ -60,7 +139,7 @@ const AdminDashboard = () => {
           <Card className="shadow-sm border-0">
             <Card.Body>
               <h6 className="text-muted">Users</h6>
-              <h4 className="fw-bold text-danger">12</h4>
+              <h4 className="fw-bold text-danger">{totalUsers}</h4>
             </Card.Body>
           </Card>
         </Col>
@@ -70,22 +149,15 @@ const AdminDashboard = () => {
       <Card className="shadow-sm border-0 mb-4">
         <Card.Body>
           <h5 className="mb-4">Weekly Sales Overview</h5>
-
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={salesData}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="name" />
               <YAxis />
               <Tooltip />
-              <Line
-                type="monotone"
-                dataKey="sales"
-                stroke="#0d6efd"
-                strokeWidth={3}
-              />
+              <Line type="monotone" dataKey="sales" stroke="#0d6efd" strokeWidth={3} />
             </LineChart>
           </ResponsiveContainer>
-
         </Card.Body>
       </Card>
 
@@ -104,25 +176,27 @@ const AdminDashboard = () => {
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>1</td>
-                <td>John Doe</td>
-                <td>$120</td>
-                <td><span className="badge bg-success">Completed</span></td>
-                <td>2026-02-17</td>
-              </tr>
-              <tr>
-                <td>2</td>
-                <td>Jane Smith</td>
-                <td>$85</td>
-                <td><span className="badge bg-warning text-dark">Pending</span></td>
-                <td>2026-02-16</td>
-              </tr>
+              {recentOrders.map((order, idx) => (
+                <tr key={order.sale_id}>
+                  <td>{idx + 1}</td>
+                  <td>{order.user?.username || "-"}</td>
+                  <td>${parseFloat(order.total_amount).toFixed(2)}</td>
+                  <td>
+                    <span
+                      className={`badge ${
+                        order.status === "paid" ? "bg-success" : "bg-warning text-dark"
+                      }`}
+                    >
+                      {order.status}
+                    </span>
+                  </td>
+                  <td>{dayjs(order.sale_date).format("YYYY-MM-DD")}</td>
+                </tr>
+              ))}
             </tbody>
           </Table>
         </Card.Body>
       </Card>
-
     </div>
   );
 };

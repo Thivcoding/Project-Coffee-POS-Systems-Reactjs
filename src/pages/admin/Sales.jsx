@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Table, Button, Card, Spinner, Pagination, Modal, Row, Col, Form } from "react-bootstrap";
-import { getSales, deleteSale } from "../../api/saleApi"; // Create this API
+import { getSales, deleteSale } from "../../api/saleApi"; // Make sure this API returns the JSON you showed
 import dayjs from "dayjs";
 
 const Sales = () => {
@@ -29,7 +29,7 @@ const Sales = () => {
     fetchSales();
   }, []);
 
-  // Handle delete
+  // Delete sale
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this sale?")) {
       try {
@@ -41,11 +41,11 @@ const Sales = () => {
     }
   };
 
-  // Filter by invoice or customer
+  // Filter by username or sale_id
   const filteredSales = sales.filter(
     (s) =>
-      s.invoice_no?.toLowerCase().includes(search.toLowerCase()) ||
-      s.user?.name?.toLowerCase().includes(search.toLowerCase())
+      s.sale_id.toString().includes(search) ||
+      s.user?.username?.toLowerCase().includes(search.toLowerCase())
   );
 
   // Pagination
@@ -54,7 +54,7 @@ const Sales = () => {
   const indexOfFirst = indexOfLast - itemsPerPage;
   const currentSales = filteredSales.slice(indexOfFirst, indexOfLast);
 
-  // View details
+  // View sale details
   const handleView = (sale) => {
     setSelectedSale(sale);
     setShowModal(true);
@@ -62,7 +62,42 @@ const Sales = () => {
   const handleClose = () => setShowModal(false);
 
   return (
-    <div className="container mt-4">
+    <div className="container mt-2">
+
+      {/* Fullscreen Loading Overlay */}
+        {isLoading && (
+            <div
+              style={{
+                position: "fixed",
+                top: 0,
+                left: 0,
+                width: "100vw",
+                height: "100vh",
+                backgroundColor: "rgba(0, 0, 0, 0.34)",
+                backdropFilter: "blur(4px)",
+                zIndex: 9999,
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+            >
+              <div
+                className="d-flex align-items-center p-4 rounded shadow"
+                style={{ backgroundColor: "white", minWidth: 220 }}
+              >
+                <Spinner
+                  animation="border"
+                  role="status"
+                  style={{ width: 60, height: 60, color: "#0d6efd" }}
+                />
+                <div className="ms-3">
+                    <h6 className="fw-bold mb-2 text-dark">Loading...</h6>
+                    <p className="text-secondary mb-0" style={{fontSize:"14px"}} >Please wait a moment...</p>
+                </div>
+              </div>
+            </div>
+          )}
+
       <Row className="mb-4 align-items-center">
         <Col>
           <h3 className="fw-bold">Sales Management</h3>
@@ -73,7 +108,7 @@ const Sales = () => {
       <Row className="mb-3">
         <Col md={4}>
           <Form.Control
-            placeholder="Search by invoice or customer..."
+            placeholder="Search by sale ID or customer..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             disabled={isLoading}
@@ -83,17 +118,13 @@ const Sales = () => {
 
       <Card className="shadow-sm border-0">
         <Card.Body>
-          {isLoading ? (
-            <div className="text-center my-3">
-              <Spinner animation="border" role="status" />
-            </div>
-          ) : (
+          {!isLoading && (
             <>
               <Table hover responsive>
                 <thead className="table-light">
                   <tr>
                     <th>#</th>
-                    <th>Invoice</th>
+                    <th>Sale ID</th>
                     <th>Customer</th>
                     <th>Total Items</th>
                     <th>Total Amount</th>
@@ -106,8 +137,8 @@ const Sales = () => {
                   {currentSales.map((s, index) => (
                     <tr key={s.sale_id}>
                       <td>{indexOfFirst + index + 1}</td>
-                      <td>{s.invoice_no}</td>
-                      <td>{s.user?.name}</td>
+                      <td>{s.sale_id}</td>
+                      <td>{s.user?.username}</td>
                       <td>{s.details?.reduce((sum, d) => sum + d.quantity, 0)}</td>
                       <td>{s.total_amount}</td>
                       <td>{s.status}</td>
@@ -115,7 +146,7 @@ const Sales = () => {
                       <td>
                         <Button
                           size="sm"
-                          variant="info"
+                          variant="primary"
                           className="me-2"
                           onClick={() => handleView(s)}
                         >
@@ -168,13 +199,16 @@ const Sales = () => {
           {selectedSale ? (
             <>
               <p>
-                <strong>Invoice:</strong> {selectedSale.invoice_no}
+                <strong>Sale ID:</strong> {selectedSale.sale_id}
               </p>
               <p>
-                <strong>Customer:</strong> {selectedSale.user?.name}
+                <strong>Customer:</strong> {selectedSale.user?.username}
               </p>
               <p>
                 <strong>Status:</strong> {selectedSale.status}
+              </p>
+              <p>
+                <strong>Date:</strong> {dayjs(selectedSale.sale_date).format("DD/MM/YYYY HH:mm")}
               </p>
 
               <Table hover responsive>
@@ -191,7 +225,9 @@ const Sales = () => {
                   {selectedSale.details?.map((d, idx) => (
                     <tr key={idx}>
                       <td>{idx + 1}</td>
-                      <td>{d.product?.product_name}</td>
+                      <td>
+                        {d.product?.product_name} ({d.size?.name})
+                      </td>
                       <td>{d.quantity}</td>
                       <td>{d.price}</td>
                       <td>{d.subtotal}</td>
@@ -200,9 +236,25 @@ const Sales = () => {
                 </tbody>
               </Table>
 
-              <p className="text-end fw-bold">
-                Total: {selectedSale.total_amount}
-              </p>
+              <p className="text-end fw-bold">Total: {selectedSale.total_amount}</p>
+
+              {/* Payment Info */}
+              {selectedSale.payment && (
+                <div className="mt-3">
+                  <p>
+                    <strong>Payment Method:</strong> {selectedSale.payment.method}
+                  </p>
+                  <p>
+                    <strong>Paid Amount:</strong> {selectedSale.payment.paid_amount}
+                  </p>
+                  <p>
+                    <strong>Change:</strong> {selectedSale.payment.change_amount}
+                  </p>
+                  <p>
+                    <strong>Currency:</strong> {selectedSale.payment.currency}
+                  </p>
+                </div>
+              )}
             </>
           ) : (
             <p>No data</p>

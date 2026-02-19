@@ -1,0 +1,24 @@
+/* Full screen background */
+.auth-wrapper {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #4e73df, #1cc88a);
+}
+
+/* Glass style card */
+.auth-card {
+  width: 100%;
+  max-width: 490px;
+  padding: 60px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(8px);
+  transition: 0.3s ease;
+}
+
+.auth-card:hover {
+  transform: translateY(-3px);
+}

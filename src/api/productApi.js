@@ -22,3 +22,7 @@ export const updateProduct = async (id, data) => {
 export const deleteProduct = async (id) => {
   return await axios.delete(`/admin/products/${id}`);
 };
+
+export const getProductsByCashier = async () => {
+  return await axios.get("/cashier/products");
+};

@@ -11,27 +11,29 @@ const Register = () => {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setError("");
+  setSuccess("");
+  setLoading(true);
 
-    // if (password) {
-    //   setError("Passwords do not match");
-    //   return;
-    // }
+  try {
+    await register({ username: name, email, password });
 
-    setLoading(true);
+    setSuccess("Registration successful! Redirecting to login...");
 
-    try {
-      await register({ "username": name, email, password});
+    setTimeout(() => {
       navigate("/login");
-    } catch (err) {
-      setError(err.response?.data?.message || "Registration failed");
-    } finally {
-      setLoading(false);
-    }
-  };
+    }, 1500);
+
+  } catch (err) {
+    setError(err.response?.data?.message || "Registration failed");
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div>
@@ -74,6 +76,9 @@ const Register = () => {
             required
           />
         </div>
+
+        {error && <div className="alert alert-danger">{error}</div>}
+        {success && <div className="alert alert-success">{success}</div>}
 
         <button
           type="submit"

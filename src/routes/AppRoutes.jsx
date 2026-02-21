@@ -13,6 +13,7 @@ import Categories from "../pages/admin/Categories";
 import Sales from "../pages/admin/Sales";
 import Reports from "../pages/admin/Reports";
 import Sizes from "../pages/admin/Size";
+import Product from "../pages/cashier/Product";
 
 export default function AppRoutes() {
   return (
@@ -26,7 +27,7 @@ export default function AppRoutes() {
         {/* Cashier routes protected by role */}
         <Route element={<PrivateRoute allowedRoles={["cashier"]} />}>
           <Route element={<CashierLayout />}>
-            <Route path="/cashier" element={<CashierDashboard/>} />
+            <Route path="/cashier" element={<Product/>} />
             <Route path="/cashier/orders" element={<div>Orders Page</div>} />
             <Route path="/cashier/products" element={<div>Products Page</div>} />
           </Route>

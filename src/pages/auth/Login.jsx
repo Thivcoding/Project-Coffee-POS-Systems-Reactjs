@@ -10,25 +10,28 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
 const handleSubmit = async (e) => {
   e.preventDefault();
   setLoading(true);
   setError("");
+  setSuccess("");
 
   try {
     const loggedUser = await login({ email, password });
 
-    // Check role and redirect
     if (loggedUser.role === "admin") {
-      alert("Welcome to Admin Dashboard");
-      navigate("/admin");
+      setSuccess("Welcome to Admin Dashboard");
+      setTimeout(() => navigate("/admin"), 1500);
+
     } else if (loggedUser.role === "cashier") {
-      alert("Welcome to Coffee Shop , Cashier Dashboard");
-      navigate("/cashier");
-    }else{
-      alert("You should customer simple bro");
-      navigate("/");
+      setSuccess("Welcome to Coffee Shop, Cashier Dashboard");
+      setTimeout(() => navigate("/cashier"), 1500);
+
+    } else {
+      setSuccess("Welcome Customer");
+      setTimeout(() => navigate("/"), 1500);
     }
 
   } catch (err) {
@@ -67,6 +70,9 @@ const handleSubmit = async (e) => {
             required
           />
         </div>
+        
+        {error && <div className="alert alert-danger">{error}</div>}
+        {success && <div className="alert alert-success">{success}</div>}
 
         <button
           type="submit"

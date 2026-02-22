@@ -246,10 +246,37 @@ const handleCheckout = async () => {
               ))}
             </div>
             {loadingProducts ? (
-              <div className="text-center p-5">
-                <Spinner animation="border" />
-              </div>
-            ) : (
+                      <div
+                        style={{
+                          position: "fixed",
+                          top: 0,
+                          left: 0,
+                          width: "100vw",
+                          height: "100vh",
+                          backgroundColor: "rgba(0, 0, 0, 0.34)",
+                          backdropFilter: "blur(4px)",
+                          zIndex: 9999,
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                        }}
+                      >
+                        <div
+                          className="d-flex align-items-center p-4 rounded shadow"
+                          style={{ backgroundColor: "white", minWidth: 220 }}
+                        >
+                          <Spinner
+                            animation="border"
+                            role="status"
+                            style={{ width: 60, height: 60, color: "#0d6efd" }}
+                          />
+                          <div className="ms-3">
+                              <h6 className="fw-bold mb-2 text-dark">Loading...</h6>
+                              <p className="text-secondary mb-0" style={{fontSize:"14px"}} >Please wait a moment...</p>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
               <Row>
                 {filteredProducts.map((product) => (
                   <Col md={4} key={product.product_id} className="mb-4">
@@ -286,8 +313,37 @@ const handleCheckout = async () => {
           <Card className="shadow-sm p-3">
             <h5>🛒 Cart</h5>
             {loadingCart ? (
-              <Spinner animation="border" />
-            ) : cart?.items?.length > 0 ? (
+                      <div
+                        style={{
+                          position: "fixed",
+                          top: 0,
+                          left: 0,
+                          width: "100vw",
+                          height: "100vh",
+                          backgroundColor: "rgba(0, 0, 0, 0.34)",
+                          backdropFilter: "blur(4px)",
+                          zIndex: 9999,
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                        }}
+                      >
+                        <div
+                          className="d-flex align-items-center p-4 rounded shadow"
+                          style={{ backgroundColor: "white", minWidth: 220 }}
+                        >
+                          <Spinner
+                            animation="border"
+                            role="status"
+                            style={{ width: 60, height: 60, color: "#0d6efd" }}
+                          />
+                          <div className="ms-3">
+                              <h6 className="fw-bold mb-2 text-dark">Loading...</h6>
+                              <p className="text-secondary mb-0" style={{fontSize:"14px"}} >Please wait a moment...</p>
+                          </div>
+                        </div>
+                      </div>
+                    ) : cart?.items?.length > 0 ? (
               <>
                 <ListGroup className="mb-3">
                   {cart.items.map((item) => (

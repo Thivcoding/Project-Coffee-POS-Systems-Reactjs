@@ -4,7 +4,10 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background: linear-gradient(135deg, #4e73df, #1cc88a);
+  background-image: url("https://cdn.dribbble.com/userupload/32456973/file/original-6b0a89df1610330686ec0e62f1a1ee40.gif");
+  background-repeat: no-repeat;
+  background-size: cover;
+  /* background: linear-gradient(135deg, #4e73df, #1cc88a); */
 }
 
 /* Glass style card */
@@ -13,9 +16,9 @@
   max-width: 490px;
   padding: 60px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-  backdrop-filter: blur(8px);
+  /* background: rgba(255, 255, 255, 0.95); */
+  box-shadow: 0px 0px 8px white;
+  backdrop-filter: blur(1px);
   transition: 0.3s ease;
 }
 

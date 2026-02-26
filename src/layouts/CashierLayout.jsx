@@ -40,21 +40,21 @@ const CashierLayout = () => {
         </h4>
 
         <Nav className="flex-column">
-          <NavLink to="/cashier" end className="sidebar-link">
+          {/* <NavLink to="/cashier" end className="sidebar-link">
             <i className="bi bi-speedometer2 me-2"></i>
             Dashboard
+          </NavLink> */}
+          <NavLink to="/cashier/products" className="sidebar-link">
+            <i className="bi bi-box-seam me-2"></i>
+            Products
           </NavLink>
           <NavLink to="/cashier/orders" className="sidebar-link">
             <i className="bi bi-cart-check me-2"></i>
             Orders
           </NavLink>
-          {/* <NavLink to="/cashier/products" className="sidebar-link">
-            <i className="bi bi-box-seam me-2"></i>
-            Products
-          </NavLink> */}
-          <NavLink to="/cashier/reports" className="sidebar-link">
+          <NavLink to="/cashier/dailyReport" className="sidebar-link">
             <i className="bi bi-bar-chart-line me-2"></i>
-            Reports
+            DailyReport
           </NavLink>
           <NavLink to="/cashier/settings" className="sidebar-link">
             <i className="bi bi-gear me-2"></i>

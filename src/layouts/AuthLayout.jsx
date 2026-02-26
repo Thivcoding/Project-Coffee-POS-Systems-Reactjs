@@ -8,8 +8,8 @@ export default function AuthLayout() {
       <div className="auth-card">
 
         <div className="text-center mb-4">
-          <h3 className="fw-bold">Coffee POS System</h3>
-          <p className="text-muted small mb-0">
+          <h3 className="fw-bold text-light">Coffee POS System</h3>
+          <p className="text-white small mb-0">
             Welcome back 👋
           </p>
         </div>

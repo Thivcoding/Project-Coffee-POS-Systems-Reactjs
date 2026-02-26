@@ -15,6 +15,7 @@ import Reports from "../pages/admin/Reports";
 import Sizes from "../pages/admin/Size";
 import Product from "../pages/cashier/Product";
 import SalesHistory from "../pages/cashier/SalesHistory";
+import DailyReport from "../pages/cashier/DailyReport";
 
 export default function AppRoutes() {
   return (
@@ -28,9 +29,10 @@ export default function AppRoutes() {
         {/* Cashier routes protected by role */}
         <Route element={<PrivateRoute allowedRoles={["cashier"]} />}>
           <Route element={<CashierLayout />}>
-            <Route path="/cashier" element={<Product/>} />
+            {/* <Route path="/cashier" element={<CashierDashboard/>} /> */}
+            <Route path="/cashier/products" element={<Product/>} />
             <Route path="/cashier/orders" element={<SalesHistory/>} />
-            <Route path="/cashier/products" element={<div>Products Page</div>} />
+            <Route path="/cashier/dailyReport" element={<DailyReport/>} />
           </Route>
         </Route>
 

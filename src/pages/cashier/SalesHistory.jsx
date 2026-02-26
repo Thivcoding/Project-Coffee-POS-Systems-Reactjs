@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import {
   Container,
   Row,
@@ -9,7 +9,6 @@ import {
   Badge,
   ListGroup,
   Form,
-  Pagination,
   Modal,
   Table,
 } from "react-bootstrap";
@@ -19,20 +18,19 @@ import { useReactToPrint } from "react-to-print";
 import "bootstrap-icons/font/bootstrap-icons.css";
 
 const SalesHistory = () => {
+  const today = dayjs().format("YYYY-MM-DD");
+
   const [sales, setSales] = useState([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  const [startDate, setStartDate] = useState(today);
+  const [endDate, setEndDate] = useState(today);
   const [selectedSale, setSelectedSale] = useState(null);
   const [showModal, setShowModal] = useState(false);
-  const [canPrint, setCanPrint] = useState(false);
 
-  const itemsPerPage = 5;
   const printRef = useRef(null);
 
-  // Fetch all sales
+  // ================= FETCH SALES =================
   const fetchSales = async () => {
     setLoading(true);
     try {
@@ -49,20 +47,21 @@ const SalesHistory = () => {
     fetchSales();
   }, []);
 
-  // Delete sale (only pending)
+  // ================= DELETE =================
   const handleDelete = async (id, status) => {
     if (status !== "pending") return;
-    if (window.confirm("Are you sure you want to delete this sale?")) {
+
+    if (window.confirm("Delete this sale?")) {
       try {
         await deleteSale(id);
         fetchSales();
       } catch (err) {
-        alert("Failed to delete sale");
+        alert("Failed to delete");
       }
     }
   };
 
-  // View full sale
+  // ================= VIEW =================
   const handleView = async (sale) => {
     try {
       setLoading(true);
@@ -70,41 +69,51 @@ const SalesHistory = () => {
       setSelectedSale(res.data);
       setShowModal(true);
     } catch (err) {
-      console.error(err);
-      alert("Failed to fetch sale detail");
+      alert("Failed to fetch detail");
     } finally {
       setLoading(false);
     }
   };
 
-  // Close modal
   const handleClose = () => {
     setShowModal(false);
     setSelectedSale(null);
-    setCanPrint(false);
   };
 
-  // Print
-   const handlePrint = useReactToPrint({
-      contentRef: printRef,
-      documentTitle: "Invoice",
-    });
-
-  // Filter & pagination
-  const filteredSales = sales.filter((s) => {
-    const saleDate = dayjs(s.created_at).format("YYYY-MM-DD");
-    const matchesSearch =
-      s.sale_id.toString().includes(search.trim()) ||
-      (s.user?.username?.toLowerCase() || "").includes(search.trim().toLowerCase());
-    const inDateRange =
-      (!startDate || saleDate >= startDate) && (!endDate || saleDate <= endDate);
-    return matchesSearch && inDateRange;
+  // ================= PRINT =================
+  const handlePrint = useReactToPrint({
+    contentRef: printRef,
+    documentTitle: "Invoice",
   });
 
-  const totalPages = Math.ceil(filteredSales.length / itemsPerPage);
-  const indexOfLast = currentPage * itemsPerPage;
-  const indexOfFirst = indexOfLast - itemsPerPage;
-  const currentSales = filteredSales.slice(indexOfFirst, indexOfLast);
+  // ================= FILTER =================
+  const filteredSales = useMemo(() => {
+    return sales.filter((s) => {
+      const saleDate = dayjs(s.created_at).format("YYYY-MM-DD");
+
+      const matchesSearch =
+        s.sale_id.toString().includes(search.trim()) ||
+        (s.user?.username?.toLowerCase() || "").includes(
+          search.trim().toLowerCase()
+        );
+
+      const inDateRange =
+        (!startDate || saleDate >= startDate) &&
+        (!endDate || saleDate <= endDate);
+
+      return matchesSearch && inDateRange;
+    });
+  }, [sales, search, startDate, endDate]);
+
+  // ================= GROUP BY DATE =================
+  const groupedSales = useMemo(() => {
+    return filteredSales.reduce((acc, sale) => {
+      const date = dayjs(sale.created_at).format("YYYY-MM-DD");
+      if (!acc[date]) acc[date] = [];
+      acc[date].push(sale);
+      return acc;
+    }, {});
+  }, [filteredSales]);
 
   const totalAmount = filteredSales.reduce(
     (sum, s) => sum + parseFloat(s.total_amount),
@@ -113,31 +122,45 @@ const SalesHistory = () => {
 
   return (
     <Container fluid className="mt-3">
-      {/* Loading overlay */}
       {loading && (
         <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100vw",
-            height: "100vh",
-            backgroundColor: "rgba(0,0,0,0.3)",
-            backdropFilter: "blur(4px)",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            zIndex: 9999,
-          }}
-        >
-          <Spinner animation="border" role="status" />
-        </div>
+                        style={{
+                          position: "fixed",
+                          top: 0,
+                          left: 0,
+                          width: "100vw",
+                          height: "100vh",
+                          backgroundColor: "rgba(0, 0, 0, 0.34)",
+                          backdropFilter: "blur(4px)",
+                          zIndex: 9999,
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                        }}
+                      >
+                        <div
+                          className="d-flex align-items-center p-4 rounded shadow"
+                          style={{ backgroundColor: "white", minWidth: 220 }}
+                        >
+                          <Spinner
+                            animation="border"
+                            role="status"
+                            style={{ width: 60, height: 60, color: "#0d6efd" }}
+                          />
+                          <div className="ms-3">
+                            <h6 className="fw-bold mb-2 text-dark">Loading...</h6>
+                            <p className="text-secondary mb-0" style={{ fontSize: "14px" }}>
+                              Please wait a moment...
+                            </p>
+                          </div>
+                        </div>
+                      </div>
       )}
 
       {/* Header */}
       <Row className="mb-3">
         <Col>
-          <h3 className="fw-bold">Sales History</h3>
+          <h3 className="fw-bold">Sales History (1 Day Grouped)</h3>
         </Col>
       </Row>
 
@@ -168,75 +191,89 @@ const SalesHistory = () => {
           <Button
             onClick={() => {
               setSearch("");
-              setStartDate("");
-              setEndDate("");
-              fetchSales();
+              setStartDate(today);
+              setEndDate(today);
             }}
           >
-            Reset
+            Today
           </Button>
         </Col>
       </Row>
 
-      {/* Sales List */}
       <Row>
         <Col md={8}>
-          <Card className="shadow-sm p-3">
-            <h5 className="mb-3">All Sales</h5>
-            {currentSales.map((sale) => (
-              <Card key={sale.sale_id} className="mb-3 shadow-sm border-0">
-                <Card.Body className="d-flex flex-column">
-                  <div className="d-flex justify-content-between">
-                    <div>
-                      <h6>Invoice #{sale.sale_id}</h6>
-                      <p className="text-muted mb-1">
-                        {dayjs(sale.created_at).format("DD-MM-YYYY HH:mm")}
-                      </p>
-                      <Badge bg={sale.status === "paid" ? "success" : "warning"}>
-                        {sale.status.toUpperCase()}
-                      </Badge>
-                    </div>
-                    <div className="text-end">
-                      <h5>${parseFloat(sale.total_amount).toFixed(2)}</h5>
-                    </div>
-                  </div>
-                  <div className="mt-2 d-flex gap-2">
-                    <Button
-                      size="sm"
-                      variant="primary"
-                      onClick={() => handleView(sale)}
+          {Object.keys(groupedSales).length === 0 && (
+            <p className="text-center text-muted">No sales found</p>
+          )}
+
+          {Object.keys(groupedSales)
+            .sort((a, b) => dayjs(b).unix() - dayjs(a).unix())
+            .map((date) => (
+              <Card key={date} className="mb-4 shadow-sm">
+                <Card.Header className="bg-primary text-white fw-bold">
+                  📅 {dayjs(date).format("DD MMMM YYYY")}
+                </Card.Header>
+
+                <Card.Body>
+                  {groupedSales[date].map((sale) => (
+                    <Card
+                      key={sale.sale_id}
+                      className="mb-3 border-0 shadow-sm"
                     >
-                      <i className="bi bi-eye me-1"></i> View
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="danger"
-                      onClick={() => handleDelete(sale.sale_id, sale.status)}
-                      disabled={sale.status !== "pending"}
-                    >
-                      <i className="bi bi-trash me-1"></i> Delete
-                    </Button>
-                  </div>
+                      <Card.Body>
+                        <div className="d-flex justify-content-between">
+                          <div>
+                            <h6>Invoice #{sale.sale_id}</h6>
+                            <small className="text-muted">
+                              {dayjs(sale.created_at).format("HH:mm")}
+                            </small>
+                            <br />
+                            <Badge
+                              bg={
+                                sale.status === "paid"
+                                  ? "success"
+                                  : "warning"
+                              }
+                            >
+                              {sale.status.toUpperCase()}
+                            </Badge>
+                          </div>
+
+                          <div className="text-end">
+                            <h5>
+                              $
+                              {parseFloat(sale.total_amount).toFixed(2)}
+                            </h5>
+                            <div className="mt-2 d-flex gap-2">
+                              <Button
+                                size="sm"
+                                variant="primary"
+                                onClick={() => handleView(sale)}
+                              >
+                                <i className="bi bi-eye"></i>
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="danger"
+                                disabled={sale.status !== "pending"}
+                                onClick={() =>
+                                  handleDelete(
+                                    sale.sale_id,
+                                    sale.status
+                                  )
+                                }
+                              >
+                                <i className="bi bi-trash"></i>
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      </Card.Body>
+                    </Card>
+                  ))}
                 </Card.Body>
               </Card>
             ))}
-
-            {currentSales.length === 0 && (
-              <p className="text-center text-muted">No sales found</p>
-            )}
-
-            <Pagination className="justify-content-center">
-              {[...Array(totalPages)].map((_, i) => (
-                <Pagination.Item
-                  key={i}
-                  active={i + 1 === currentPage}
-                  onClick={() => setCurrentPage(i + 1)}
-                >
-                  {i + 1}
-                </Pagination.Item>
-              ))}
-            </Pagination>
-          </Card>
         </Col>
 
         {/* Summary */}
@@ -244,23 +281,26 @@ const SalesHistory = () => {
           <Card className="shadow-sm p-3">
             <h5>Summary</h5>
             <ListGroup variant="flush">
-              <ListGroup.Item>Total Sales: {filteredSales.length}</ListGroup.Item>
               <ListGroup.Item>
-                Total Revenue: ${totalAmount.toFixed(2)}
+                Total Sales: {filteredSales.length}
               </ListGroup.Item>
               <ListGroup.Item>
-                Paid: {filteredSales.filter((s) => s.status === "paid").length}
+                Revenue: ${totalAmount.toFixed(2)}
               </ListGroup.Item>
               <ListGroup.Item>
-                Pending: {filteredSales.filter((s) => s.status === "pending").length}
+                Paid:{" "}
+                {filteredSales.filter((s) => s.status === "paid").length}
+              </ListGroup.Item>
+              <ListGroup.Item>
+                Pending:{" "}
+                {filteredSales.filter((s) => s.status === "pending").length}
               </ListGroup.Item>
             </ListGroup>
           </Card>
         </Col>
       </Row>
 
-      {/* Modal */}
-      {/* Modal */}
+            {/* Modal */}
             <Modal show={showModal} onHide={handleClose} size="lg">
               <Modal.Header closeButton>
                 <Modal.Title>Sale Invoice</Modal.Title>

@@ -27,7 +27,7 @@ const handleSubmit = async (e) => {
 
     } else if (loggedUser.role === "cashier") {
       setSuccess("Welcome to Coffee Shop, Cashier Dashboard");
-      setTimeout(() => navigate("/cashier"), 1500);
+      setTimeout(() => navigate("/cashier/products"), 1500);
 
     } else {
       setSuccess("Welcome Customer");
@@ -44,11 +44,11 @@ const handleSubmit = async (e) => {
 
   return (
     <div>
-      <h3 className="text-center mb-4">Login</h3>
+      <h3 className="text-center mb-4 text-light">Login</h3>
       {error && <div className="alert alert-danger">{error}</div>}
       <form onSubmit={handleSubmit}>
         <div className="mb-3">
-          <label className="form-label">Email</label>
+          <label className="form-label text-light">Email</label>
           <input
             type="email"
             className="form-control"
@@ -60,7 +60,7 @@ const handleSubmit = async (e) => {
         </div>
 
         <div className="mb-3">
-          <label className="form-label">Password</label>
+          <label className="form-label text-light">Password</label>
           <input
             type="password"
             className="form-control"
@@ -83,8 +83,8 @@ const handleSubmit = async (e) => {
         </button>
       </form>
 
-      <p className="text-center mt-3">
-        Don't have an account? <Link to="/register">Register</Link>
+      <p className="text-center mt-3 text-light">
+        Don't have an account? <Link to="/register" className="fw-bolder text-info">Register</Link>
       </p>
     </div>
   );

@@ -37,12 +37,12 @@ const handleSubmit = async (e) => {
 
   return (
     <div>
-      <h3 className="text-center mb-4">Register Account</h3>
+      <h3 className="text-center mb-4 text-light">Register Account</h3>
       {error && <div className="alert alert-danger">{error}</div>}
 
       <form onSubmit={handleSubmit}>
         <div className="mb-3">
-          <label className="form-label">Full Name</label>
+          <label className="form-label text-light">Full Name</label>
           <input
             type="text"
             className="form-control"
@@ -54,7 +54,7 @@ const handleSubmit = async (e) => {
         </div>
 
         <div className="mb-3">
-          <label className="form-label">Email</label>
+          <label className="form-label text-light">Email</label>
           <input
             type="email"
             className="form-control"
@@ -66,7 +66,7 @@ const handleSubmit = async (e) => {
         </div>
 
         <div className="mb-3">
-          <label className="form-label">Password</label>
+          <label className="form-label text-light">Password</label>
           <input
             type="password"
             className="form-control"
@@ -89,8 +89,8 @@ const handleSubmit = async (e) => {
         </button>
       </form>
 
-      <p className="text-center mt-3">
-        Already have an account? <Link to="/login">Login</Link>
+      <p className="text-center mt-3 text-light">
+        Already have an account? <Link to="/login" className="fw-bolder text-info">Login</Link>
       </p>
     </div>
   );
